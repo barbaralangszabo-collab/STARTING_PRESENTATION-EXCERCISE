@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Start a Presentation</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React + ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-sky-100 via-teal-100 to-indigo-100 min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    const HEADER_IMAGE = "Body (2).png";
+
+    const exercises = [
+      { id: 1, correct: "I would like to start by outlining the main objectives", scrambled: ["I","would","like","to","start","by","outlining","the","main","objectives"] },
+      { id: 2, correct: "Today I am here to discuss the key findings", scrambled: ["Today","I","am","here","to","discuss","the","key","findings"] },
+      { id: 3, correct: "Let us begin with a brief overview of the topic", scrambled: ["Let","us","begin","with","a","brief","overview","of","the","topic"] },
+      { id: 4, correct: "It is a pleasure to be here today to talk about this issue", scrambled: ["It","is","a","pleasure","to","be","here","today","to","talk","about","this","issue"] },
+      { id: 5, correct: "The aim of this presentation is to highlight recent developments", scrambled: ["The","aim","of","this","presentation","is","to","highlight","recent","developments"] },
+      { id: 6, correct: "My goal today is to provide an overview of the current situation", scrambled: ["My","goal","today","is","to","provide","an","overview","of","the","current","situation"] },
+      { id: 7, correct: "I would like to draw your attention to three key points", scrambled: ["I","would","like","to","draw","your","attention","to","three","key","points"] },
+      { id: 8, correct: "Let us take a closer look at the data", scrambled: ["Let","us","take","a","closer","look","at","the","data"] },
+      { id: 9, correct: "Today’s focus will be on the practical implications", scrambled: ["Today’s","focus","will","be","on","the","practical","implications"] },
+      { id: 10, correct: "I would like to begin by placing this issue in context", scrambled: ["I","would","like","to","begin","by","placing","this","issue","in","context"] }
+    ];
+
+    const normalize = s =>
+      s.replace(/[’]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+
+    function App() {
+      const [answers, setAnswers] = useState({});
+      const [feedback, setFeedback] = useState({});
+      const [showSolutions, setShowSolutions] = useState(false);
+
+      const wordBank = useMemo(() => {
+        const bank = {};
+        exercises.forEach(task => {
+          bank[task.id] = task.scrambled.map((w, i) => ({
+            id: `${task.id}-${i}`,
+            text: w
+          }));
+        });
+        return bank;
+      }, []);
+
+      const addWord = (taskId, word) => {
+        const used = (answers[taskId] || []).map(w => w.id);
+        if (used.includes(word.id)) return;
+        setAnswers({
+          ...answers,
+          [taskId]: [...(answers[taskId] || []), word]
+        });
+      };
+
+      const removeWord = (taskId, index) => {
+        const updated = [...(answers[taskId] || [])];
+        updated.splice(index, 1);
+        setAnswers({ ...answers, [taskId]: updated });
+      };
+
+      const checkAll = () => {
+        const fb = {};
+        exercises.forEach(task => {
+          const user = (answers[task.id] || []).map(w => w.text).join(" ");
+          fb[task.id] =
+            normalize(user) === normalize(task.correct)
+              ? "✅ Correct"
+              : "❌ Check word order";
+        });
+        setFeedback(fb);
+      };
+
+      const resetAll = () => {
+        setAnswers({});
+        setFeedback({});
+        setShowSolutions(false);
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto p-4 space-y-6">
+
+          {/* Image */}
+          <div className="rounded-xl overflow-hidden shadow-lg">
+            <img src={HEADER_IMAGE} className="w-full h-[260px] object-cover" />
+          </div>
+
+          {/* Title BELOW image */}
+          <div className="text-center space-y-1">
+            <h1 className="text-4xl md:text-5xl font-extrabold text-indigo-900">
+              How to Start a Presentation
+            </h1>
+            <p className="text-xl text-slate-700 font-medium">
+              Advanced English • C1–C2
+            </p>
+          </div>
+
+          {/* Instructions */}
+          <div className="bg-white/90 rounded-xl shadow-md p-6 border-l-8 border-indigo-500">
+            <h2 className="text-2xl font-bold text-indigo-800 mb-2">
+              Instructions
+            </h2>
+            <ul className="list-disc list-inside text-lg text-slate-700 space-y-1">
+              <li>Click the words to build a correct and natural presentation opening.</li>
+              <li>Click a word again to remove it and change the order.</li>
+              <li>Complete <strong>all sentences</strong> before clicking <em>Check all</em>.</li>
+              <li>Focus on accuracy, register, and academic style.</li>
+            </ul>
+          </div>
+
+          {/* Tasks */}
+          <div className="bg-white/95 rounded-xl shadow-lg p-8 space-y-6">
+            <div className="flex flex-wrap gap-2">
+              <button onClick={checkAll} className="px-5 py-3 bg-indigo-700 text-white rounded-xl text-lg font-semibold">
+                Check all
+              </button>
+              <button onClick={() => setShowSolutions(!showSolutions)} className="px-5 py-3 border rounded-xl text-lg">
+                Show solutions
+              </button>
+              <button onClick={resetAll} className="px-5 py-3 border rounded-xl text-lg">
+                Reset
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {exercises.map(task => (
+                <div key={task.id} className="border rounded-xl p-4">
+                  <h3 className="font-semibold text-indigo-700 text-lg">
+                    Sentence {task.id}
+                  </h3>
+
+                  <div className="flex flex-wrap gap-1 bg-indigo-50 p-2 rounded mt-2 min-h-[40px]">
+                    {(answers[task.id] || []).map((w, i) => (
+                      <button
+                        key={w.id}
+                        onClick={() => removeWord(task.id, i)}
+                        className="px-3 py-1 bg-teal-300 rounded-full text-base font-medium"
+                      >
+                        {w.text}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {wordBank[task.id].map(w => (
+                      <button
+                        key={w.id}
+                        onClick={() => addWord(task.id, w)}
+                        className="px-3 py-1 border rounded-full text-base hover:bg-sky-100"
+                      >
+                        {w.text}
+                      </button>
+                    ))}
+                  </div>
+
+                  {feedback[task.id] && (
+                    <p className="mt-2 text-base">{feedback[task.id]}</p>
+                  )}
+                  {showSolutions && (
+                    <p className="mt-1 text-base text-slate-600">
+                      {task.correct}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Encouragement */}
+            <div className="mt-6 bg-gradient-to-r from-indigo-600 to-teal-500 text-white rounded-xl p-6 text-center shadow-lg">
+              <p className="text-2xl font-semibold">Excellent work!</p>
+              <p className="text-lg mt-1">
+                These structures are typical of high-level academic and professional presentations.
+              </p>
+              <p className="text-lg">
+                Keep refining your accuracy and style — you are working at an advanced level.
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
